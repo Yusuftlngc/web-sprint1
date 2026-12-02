@@ -8,13 +8,6 @@ export async function connectDatabase() {
     throw new Error("MONGODB_URI tanımlı değil");
   }
 
-  await mongoose.connect(uri);
-
-  const { host, name } = mongoose.connection;
-
-  const yer = uri.startsWith("mongodb+srv://")
-    ? "Atlas"
-    : "yerel";
-
-  console.log(`MongoDB bağlandı (${yer}): ${host}/${name}`);
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  console.log("MongoDB bağlantısı hazır.");
 }

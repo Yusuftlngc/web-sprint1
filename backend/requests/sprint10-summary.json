@@ -1,0 +1,13 @@
+{
+  "collection": "Kampüs API · Sprint 10 · Yerel A/B doğrulaması",
+  "official": false,
+  "requests": {
+    "total": 30,
+    "failed": 0
+  },
+  "assertions": {
+    "total": 73,
+    "failed": 0
+  },
+  "failureCount": 0
+}

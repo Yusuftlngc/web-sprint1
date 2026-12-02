@@ -1,4 +1,8 @@
-# Kampüs Etkinlikleri — Sprint 6 ve Vize
+# Kampüs Etkinlikleri — Sprint 10 Backend
+
+Backend; MongoDB kalıcılığı, Sprint 9 CRUD/arama/upcoming, JWT kayıt/giriş ve etkinlik sahipliği içerir.
+Kurulum, güvenli seed, API sözleşmesi ve testler için [backend/README.md](backend/README.md).
+Frontend'in Sprint 6 ve vize sürümü aşağıda belgelenmiştir.
 
 Yusuf Tolungüç — React, TypeScript ve React Router ile kampüs etkinlikleri uygulaması.
 
