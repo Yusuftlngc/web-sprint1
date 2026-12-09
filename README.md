@@ -1,5 +1,7 @@
 # Kampüs Etkinlikleri — Sprint 11
 
+Backend kurulumu, güvenli seed ve API sözleşmesi için [backend/README.md](backend/README.md).
+
 Frontend (React / TypeScript / Vite) ve backend (Express / MongoDB) aynı depodadır. Öğrenci: Yusuf Tolungüç, 2321032005.
 
 ## Temiz klonda kurulum
