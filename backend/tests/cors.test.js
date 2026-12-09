@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';
+process.env.CORS_ORIGIN='http://localhost:5173';
+const {default:app}=await import('../src/app.js');
+test('CORS only grants the configured frontend origin',async t=>{const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(()=>new Promise(r=>server.close(r)));const url='http://127.0.0.1:'+server.address().port+'/events';for(const origin of ['http://localhost:5173','https://untrusted.example','http://127.0.0.1:5173']){const response=await fetch(url,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type'}});assert.equal(response.headers.get('access-control-allow-origin'),process.env.CORS_ORIGIN);assert.equal(response.status,204);}});

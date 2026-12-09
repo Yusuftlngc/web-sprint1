@@ -1,2 +1,9 @@
 node_modules/
 .env
+.env.*
+!.env.example
+requests/*results*.json
+requests/*report*.json
+requests/*environment*.json
+requests/*globals*.json
+coverage/

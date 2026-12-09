@@ -8,6 +8,7 @@ const KORUNAN_ALANLAR = [
   "createdAt",
   "updatedAt",
   "__v",
+  "owner",
 ];
 
 function notFound(res) {
@@ -81,7 +82,7 @@ export async function getEventById(req, res, next) {
 // POST /events
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    const event = await Event.create({ ...(req.body ?? {}), owner: req.user.id });
 
     res.status(201).json(event);
   } catch (err) {
@@ -94,6 +95,12 @@ export async function updateEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return notFound(res);
+    }
+
+    const event = await Event.findById(req.params.id);
+    if (!event) return notFound(res);
+    if (!event.owner?.equals(req.user.id)) {
+      return res.status(403).json({ error: { message: "Forbidden" } });
     }
 
     const body = req.body ?? {};
@@ -133,16 +140,8 @@ export async function updateEvent(req, res, next) {
       });
     }
 
-    const event = await Event.findByIdAndUpdate(
-      req.params.id,
-      { $set: body },
-      {
-        returnDocument: "after",
-        runValidators: true,
-      }
-    );
-
-    if (!event) return notFound(res);
+    event.set(body);
+    await event.save();
 
     res.json(event);
   } catch (err) {
@@ -157,11 +156,12 @@ export async function deleteEvent(req, res, next) {
       return notFound(res);
     }
 
-    const event = await Event.findByIdAndDelete(
-      req.params.id
-    );
-
+    const event = await Event.findById(req.params.id);
     if (!event) return notFound(res);
+    if (!event.owner?.equals(req.user.id)) {
+      return res.status(403).json({ error: { message: "Forbidden" } });
+    }
+    await event.deleteOne();
 
     res.status(204).end();
   } catch (err) {

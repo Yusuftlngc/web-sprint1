@@ -1,69 +1,74 @@
-# Kampüs Etkinlikleri — Sprint 6 ve Vize
+# Kampüs Etkinlikleri — Sprint 11
 
-Yusuf Tolungüç — React, TypeScript ve React Router ile kampüs etkinlikleri uygulaması.
+Frontend (React / TypeScript / Vite) ve backend (Express / MongoDB) aynı depodadır. Öğrenci: Yusuf Tolungüç, 2321032005.
 
-## Canlı yayın
+## Temiz klonda kurulum
 
-[Canlı site — Kampüs Etkinlikleri](https://yusuftolunguc-frontend.vercel.app/)
+Node.js 24.x ve MongoDB gereklidir. İki terminal kullanın.
 
-[GitHub deposu](https://github.com/Yusuftlngc/web-sprint1)
+Backend terminali:
 
-## Kurulum ve çalıştırma
-
-Node.js 24.15 veya üzeri bir 24.x sürümü önerilir (22.x için en az 22.22.2). Depo kökünden:
-
-```sh
-cd frontend
+```powershell
+cd backend
 npm install
+Copy-Item .env.example .env
+```
+
+Backend .env içinde MONGODB_URI bağlantısını ve güçlü, rastgele bir JWT_SECRET değerini ayarlayın. CORS_ORIGIN=http://localhost:5173 olmalıdır. JWT_SECRET üretmek için:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+Seed, veritabanındaki mevcut etkinlikleri ve kullanıcıları siler. Yalnızca ayrı kampus_dev veya kampus_test veritabanında, .env içinde ALLOW_SEED_RESET=true ayarlayarak çalıştırın; ardından tekrar false yapın.
+
+```powershell
+npm run seed
 npm run dev
 ```
 
-Derleme ve kod denetimi:
+Frontend terminali:
 
-```sh
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev -- --port 5173 --strictPort
+```
+
+http://localhost:5173 adresini açın. API adresi yalnızca frontend/.env içindeki VITE_API_BASE_URL değerinden alınır. Değişikliklerden sonra sunucuları yeniden başlatın. CORS adresinde sonda / bulunmamalı; protokol, alan adı ve port birebir eşleşmelidir.
+
+## Sayfalar
+
+| Adres | İşlev |
+| --- | --- |
+| / | /events/upcoming üzerinden yaklaşan iki etkinlik |
+| /events | API üzerinde arama ve kategori filtresi |
+| /events/:id | Bağımsız API isteğiyle detay |
+| /register | Gerçek kayıt ve otomatik giriş |
+| /login | Gerçek giriş |
+| /forgot-password | Önceki sprintten demo form; e-posta göndermez |
+| /admin | Giriş gerektiren yönetim |
+| /admin/new | Giriş gerektiren ekleme |
+| /admin/:id/edit | Yalnızca sahibinin düzenleyebildiği form |
+
+Tüm istekler tek Axios istemcisinden geçer. Token localStorage içinde tutulur ve isteklerde Bearer başlığıyla gönderilir. Açılışta /auth/me oturumu doğrular; 401 tokenı siler. Çıkış tokenı ve kullanıcıyı temizler. Yükleniyor, boş liste, hata ve bulunamadı durumları gösterilir.
+
+Etkinlik kimliği _id, sahibi owner alanıdır. API tarihi GG-AA-YYYY, form tarihi YYYY-AA-GG biçimindedir. Gövdeye owner veya _id gönderilmez. Kaydetme sırasında düğme kilitlenir; state yalnızca API başarısından sonra güncellenir. Silme onay gerektirir. Başkasının etkinliği için düzenle/sil düğmeleri gösterilmez; doğrudan düzenleme adresi de kontrol edilir.
+
+## Kontroller
+
+```powershell
+cd backend
+npm test
+cd ../frontend
 npm run build
 npm run lint
 npm test
-npm run preview
 ```
 
-## Sayfalar (10 route)
+Testler ayrı, geçici MongoDB kullanır; kişisel .env veritabanına bağlanmaz. Frontend testleri React arayüzünü JSDOM içinde gerçek API ile çalıştırır. İlk çalıştırmada mongodb-memory-server MongoDB ikilisini indirebilir. Önce her iki klasörün bağımlılıkları kurulmalıdır.
 
-| Adres | Sayfa |
-| --- | --- |
-| `/` | Yaklaşan 2 etkinlik |
-| `/events` | Arama ve kategori filtresi ile tüm etkinlikler |
-| `/events/:id` | Etkinlik detayı |
-| `/login` | Giriş formu (demo) |
-| `/register` | Kayıt formu (demo) |
-| `/forgot-password` | Şifre yenileme formu (demo) |
-| `/admin` | Etkinlik yönetimi |
-| `/admin/new` | Etkinlik ekleme |
-| `/admin/:id/edit` | Etkinlik güncelleme |
-| `*` | Sayfa bulunamadı |
+.env dosyaları Git'e dahil edilmez; .env.example dosyaları depodadır. Backend /health yanıtındaki student değeri 2321032005'tir.
 
-## Davranışlar
-
-- Etkinlikler `EventsContext` ve `useEvents` ile tüm ilgili sayfalarda paylaşılır.
-- Yeni etkinlik eklenir; mevcut etkinlik düzenlenir; silme öncesi onay istenir.
-- İşlemler Ana Sayfa, Etkinlikler, Detay ve Yönetim sayfalarına anında yansır.
-- Veriler sadece bellekte tutulur. Sayfa yenilenince başlangıç verilerine dönülür.
-- Etkinlik formu: ad en az 3 karakter, kategori seçili, tarih/saat/yer dolu, kontenjan 1–1000 arası tam sayı, açıklama en az 10 karakter.
-- Giriş/kayıt/şifre yenileme formları yalnızca demo doğrulaması yapar. Hesap açılmaz, oturum başlatılmaz, e-posta gönderilmez.
-- E-posta kuralı `@` içerme; şifre kuralı en az 6 karakterdir. Kayıtta ad soyad en az 3 karakter, iki şifre aynı olmalıdır.
-- Yönetim tablosu 699 px ve altında kartlara dönüşür.
-- Geçersiz etkinlik ve düzenleme adreslerinde bulunamadı sayfası açılır.
-
-## Vercel ayarları
-
-- Framework: Vite
-- Root Directory: `frontend`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- `vercel.json`, alt sayfaları doğrudan açarken ve yenilerken uygulamaya yönlendirir.
-
-## Git sürümü ve teslim
-
-Sprint 6 ve vize uygulaması `Complete sprint 6 and midterm frontend` commit mesajıyla kaydedilmiştir. Bu sürümün etiketi `frontend` olarak GitHub'a gönderilmiştir.
-
-Teslim bağlantısı: https://github.com/Yusuftlngc/web-sprint1
+Teslim deposu: https://github.com/Yusuftlngc/web-sprint1

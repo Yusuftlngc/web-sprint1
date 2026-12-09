@@ -1,22 +1,3 @@
-import { NavLink } from "react-router-dom";
-
-const menu = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/events", label: "Etkinlikler" },
-  { to: "/admin", label: "Yönetim" },
-  { to: "/login", label: "Giriş" }
-];
-
-function Navigation() {
-  return (
-    <nav className="menu" aria-label="Ana menü">
-      {menu.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === "/"}>
-          {item.label}
-        </NavLink>
-      ))}
-    </nav>
-  );
-}
-
-export default Navigation;
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+export default function Navigation() { const { user, loading, logout } = useAuth(); const navigate = useNavigate(); return <nav className="menu" aria-label="Ana menü"><NavLink to="/" end>Ana Sayfa</NavLink><NavLink to="/events">Etkinlikler</NavLink>{loading ? <span>Yükleniyor...</span> : user ? <><NavLink to="/admin">Yönetim</NavLink><span>{user.name}</span><button className="buton" onClick={() => { logout(); navigate('/'); }}>Çıkış</button></> : <><NavLink to="/login">Giriş</NavLink><NavLink to="/register">Kayıt</NavLink></>}</nav>; }

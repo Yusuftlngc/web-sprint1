@@ -1,29 +1,21 @@
+import { useAuth } from '../../context/AuthContext';
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
 import { formatDate } from "../../utils/format-date";
-
 interface EventDetailProps {
-  event: CampusEvent;
+    event: CampusEvent;
 }
+function EventDetail({ event }: EventDetailProps) {
+    const { user } = useAuth();
+    return (<article className="detay">
 
-function EventDetail({
-  event
-}: EventDetailProps) {
-  return (
-    <article className="detay">
-
-      {event.image && (
-        <figure>
-          <img
-            src={event.image}
-            alt={`${event.title} afişi`}
-          />
+      {event.image && (<figure>
+          <img src={event.image} alt={`${event.title} afişi`}/>
 
           <figcaption>
             {event.title} afişi
           </figcaption>
-        </figure>
-      )}
+        </figure>)}
 
 
       <section>
@@ -71,14 +63,12 @@ function EventDetail({
         </Link>
 
 
-        <Link className="buton" to={`/admin/${event.id}/edit`}>
+        {user?._id === event.owner && <Link className="buton" to={`/admin/${event._id}/edit`}>
           Bu etkinliği güncelle
-        </Link>
+        </Link>}
 
       </section>
 
-    </article>
-  );
+    </article>);
 }
-
 export default EventDetail;
